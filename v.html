@@ -29,18 +29,19 @@ button,.btn{display:block;width:100%;max-width:360px;margin:8px auto 0;border:0;
 <div id="acts" style="display:none;width:100%">
   <button id="save">사진 저장</button>
   <a class="btn ghost" id="dl" download="welove.jpg">파일로 내려받기</a>
-  <p class="small">아이폰은 사진을 길게 눌러 ‘사진 앱에 저장’도 돼요.<br>이 사진은 1시간 뒤 서버에서 자동으로 삭제돼요.</p>
+  <p class="small">아이폰은 사진을 길게 눌러 ‘사진 앱에 저장’도 돼요.<br>이 사진은 몇 시간 뒤 서버에서 자동으로 삭제돼요.</p>
 </div>
 <script>
 (async()=>{
   const st=document.getElementById('st');
   const fail=t=>{st.innerHTML=t;};
   try{
-    const m=location.hash.slice(1).match(/^([a-z0-9]{6})\.([A-Za-z0-9_-]{43})$/);
+    const m=location.hash.slice(1).match(/^(?:([nl])\.)?([A-Za-z0-9]{6,32})\.([A-Za-z0-9_-]{43})$/);
     if(!m)return fail('QR 주소가 올바르지 않아요.<br>포토부스에서 QR을 다시 찍어 주세요.');
-    const raw=Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
-    const res=await fetch('https://litter.catbox.moe/'+m[1]+'.bin',{referrerPolicy:'no-referrer',cache:'no-store'});
-    if(!res.ok)return fail('사진을 찾을 수 없어요.<br>1시간이 지나 자동으로 삭제됐을 수 있어요.');
+    const raw=Uint8Array.from(atob(m[3].replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+    const src=m[1]==='n'?'https://ntfy.sh/file/'+m[2]+'.bin':'https://litter.catbox.moe/'+m[2]+'.bin';
+    const res=await fetch(src,{referrerPolicy:'no-referrer',cache:'no-store'});
+    if(!res.ok)return fail('사진을 찾을 수 없어요.<br>시간이 지나 자동으로 삭제됐을 수 있어요.');
     const buf=new Uint8Array(await res.arrayBuffer());
     const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
@@ -53,7 +54,7 @@ button,.btn{display:block;width:100%;max-width:360px;margin:8px auto 0;border:0;
       try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return;}}catch(e){if(e&&e.name==='AbortError')return;}
       document.getElementById('dl').click();
     };
-  }catch(e){fail('사진을 열 수 없어요.<br>1시간이 지났거나 QR이 잘못 찍혔을 수 있어요.');}
+  }catch(e){fail('사진을 열 수 없어요.<br>시간이 지났거나 QR이 잘못 찍혔을 수 있어요.');}
 })();
 </script>
 </body>

@@ -142,19 +142,16 @@ body[data-lay="grid"] #grid{max-width:min(900px,calc(3*((100vh - 204px)/2*.8758)
 #ovl.pop{animation:ovp .6s cubic-bezier(.3,1.4,.5,1)}
 @keyframes ovp{from{opacity:0;transform:translateY(7%) scale(.96)}to{opacity:1;transform:none}}
 
-/* QR로 받기 */
-#qrw{position:fixed;inset:0;z-index:50;background:rgba(10,8,20,.62);display:none;align-items:center;justify-content:center;padding:20px}
-#qrw.on{display:flex}
-#qrw .card{background:#fff;color:#111;border-radius:22px;max-width:420px;width:100%;padding:26px 24px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-#qrw h3{margin:0 0 8px;font-size:22px}
-#qrw p{margin:6px 0;font-size:15px;line-height:1.55;color:#444}
-#qrw .small{font-size:13px;color:#777}
-#qrw canvas{width:260px;height:260px;margin:12px auto 4px;display:block;image-rendering:pixelated}
-#qrw .row{display:flex;gap:10px;margin-top:16px}
-#qrw .row button{flex:1}
-#qrw .ghost{color:#111;border-color:#ccc}
-#qrw .btn{background:#111;color:#fff;font-size:18px;padding:12px 18px;min-height:52px}
-#qrbtn{width:100%;margin-top:6px;min-height:52px;font-size:18px;padding:10px 16px}
+/* QR로 받기 (꾸미기 화면에 바로 표시) */
+.qbox{background:#fff;color:#111;border-radius:16px;padding:14px 14px 12px;margin:0 0 14px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+.qbox h3{margin:0 0 6px!important;font-size:17px;color:#111}
+.qwrap{position:relative;width:190px;height:190px;margin:4px auto 6px}
+#qrc{width:190px;height:190px;display:block;image-rendering:pixelated;transition:opacity .2s}
+.qwrap.busy #qrc{opacity:.12}
+#qst{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:14px;color:#333;line-height:1.4;padding:10px}
+#qst button{margin-top:8px;font-size:14px;min-height:38px;padding:6px 16px;color:#111;border-color:#bbb}
+.qnote{font-size:12px;line-height:1.55;color:#555;margin:4px 0 0;text-align:left;word-break:keep-all}
+.qnote b{color:#111}
 </style>
 </head>
 <body>
@@ -219,13 +216,17 @@ body[data-lay="grid"] #grid{max-width:min(900px,calc(3*((100vh - 204px)/2*.8758)
   <div class="dn">
     <img id="out" alt="완성된 네컷 사진">
     <div class="ctl">
+      <div class="qbox" aria-live="polite">
+        <h3>📱 QR 찍고 휴대폰에 저장</h3>
+        <div class="qwrap busy" id="qwrap"><canvas id="qrc" width="520" height="520" aria-label="사진 받기 QR 코드"></canvas><div id="qst">QR 만드는 중…</div></div>
+        <p class="qnote">· 사진은 <b>암호화</b>되어 임시 서버에 올라가고, <b>QR을 찍은 사람만</b> 볼 수 있어요.<br>· <b>3시간 뒤 자동 삭제</b>되니 열리면 바로 ‘사진 저장’을 눌러 주세요.<br>· 프레임·장식을 바꾸면 QR도 새로 만들어져요.</p>
+      </div>
       <h3>프레임 고르기</h3>
       <div class="frs" id="frs"></div>
       <h3 class="m">장식 고르기 (여러 개 가능)</h3><div class="chips" id="decs"></div>
       <h3 class="m">문구 고르기</h3><div class="chips" id="txts"></div>
       
       <p class="tip" id="tip">‘공유하기’에서 인스타그램을 고르거나, 사진을 길게 눌러 저장하세요.</p>
-      <button class="btn" id="qrbtn">QR로 받기</button>
       <button class="ghost" id="share">공유하기</button>
       <button class="ghost" id="retake2">다시 찍기</button>
       <button class="btn" id="home2" style="width:100%;margin-top:10px;min-height:50px;font-size:19px;padding:10px">처음으로</button>
@@ -233,24 +234,6 @@ body[data-lay="grid"] #grid{max-width:min(900px,calc(3*((100vh - 204px)/2*.8758)
   </div>
 </section>
 
-<div id="qrw" role="dialog" aria-modal="true" aria-labelledby="qrt">
-  <div class="card">
-    <div id="qra">
-      <h3 id="qrt">휴대폰으로 받아갈까요?</h3>
-      <p>사진을 <b>암호화</b>해서 임시 서버에 올려요.<br>QR을 찍은 사람만 볼 수 있고,<br><b>1시간 뒤 자동으로 삭제</b>돼요.</p>
-      <div class="row"><button class="ghost" id="qrno">취소</button><button class="btn" id="qrok">QR 만들기</button></div>
-    </div>
-    <div id="qrb" style="display:none">
-      <h3>휴대폰 카메라로 찍어 주세요</h3>
-      <canvas id="qrc" width="260" height="260" aria-label="사진 받기 QR 코드"></canvas>
-      <p class="small">1시간 뒤 자동 삭제 · 열리면 ‘사진 저장’을 눌러 주세요</p>
-      <div class="row"><button class="btn" id="qrclose">닫기</button></div>
-    </div>
-    <div id="qrl" style="display:none"><h3>올리는 중…</h3><p>잠깐만 기다려 주세요</p></div>
-    <div id="qre" style="display:none"><h3>업로드에 실패했어요</h3><p id="qremsg">인터넷 연결을 확인하고 다시 시도해 주세요.<br>아이폰이라면 ‘공유하기’의 AirDrop도 쓸 수 있어요.</p>
-      <div class="row"><button class="ghost" id="qrclose2">닫기</button><button class="btn" id="qrretry">다시 시도</button></div></div>
-  </div>
-</div>
 <script>
 //---------------------------------------------------------------------
 //
@@ -2828,40 +2811,48 @@ $('share').onclick=async()=>{
   $('tip').textContent='공유가 막혀 있어요. 사진을 길게 눌러 ‘사진에 저장’을 선택해 주세요.';
 };
 
-/* ---------- QR로 받기: 아이패드에서 AES-GCM 암호화 → 1시간 임시 보관 → 열쇠는 QR 주소의 # 뒤에만 ---------- */
-const QR_HOST='https://litterbox.catbox.moe/resources/internals/api.php';
+/* ---------- QR로 받기: 아이패드에서 AES-GCM 암호화 → 임시 서버(ntfy, 3시간 / 예비 litterbox, 1시간) → 열쇠는 QR 주소의 # 뒤에만 ---------- */
 const b64u=u8=>btoa(String.fromCharCode(...u8)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-let qrRun=0;
-function qrStep(k){['qra','qrb','qrl','qre'].forEach(id=>$(id).style.display=id===k?'block':'none');}
-function closeQR(){qrRun++;$('qrw').classList.remove('on');const c=$('qrc');c.getContext('2d').clearRect(0,0,c.width,c.height);}
+let qrRun=0,qrTimer=0;
+function qrState(t,retry){$('qwrap').classList.toggle('busy',!!t);$('qst').innerHTML=t||'';if(retry){const b=document.createElement('button');b.className='ghost';b.textContent='다시 시도';b.onclick=()=>makeQR();$('qst').appendChild(b);}}
+function clearQR(){qrRun++;clearTimeout(qrTimer);const c=$('qrc');c.getContext('2d').clearRect(0,0,c.width,c.height);qrState('QR 만드는 중…');}
 function drawQR(text){
   const q=qrcode(0,'M');q.addData(text);q.make();
   const n=q.getModuleCount(),c=$('qrc'),px=520,cell=Math.floor(px/(n+8)),off=Math.floor((px-cell*n)/2);
   c.width=px;c.height=px;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,px,px);x.fillStyle='#000';
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(off+k*cell,off+r*cell,cell,cell);
 }
+async function withTimeout(p,ms,ctl){const t=setTimeout(()=>ctl.abort(),ms);try{return await p;}finally{clearTimeout(t);}}
+async function upNtfy(blob){
+  const topic='wl'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
+  const ctl=new AbortController();
+  const res=await withTimeout(fetch('https://ntfy.sh/'+topic,{method:'PUT',body:blob,headers:{'Filename':'p.bin'},signal:ctl.signal}),30000,ctl);
+  const j=await res.json(),u=j&&j.attachment&&j.attachment.url,m=u&&u.match(/^https:\/\/ntfy\.sh\/file\/([A-Za-z0-9]{6,32})\.bin$/);
+  if(!res.ok||!m)throw new Error('ntfy');return 'n.'+m[1];
+}
+async function upLitter(blob){
+  const fd=new FormData();fd.append('reqtype','fileupload');fd.append('time','1h');fd.append('fileToUpload',blob,'p.bin');
+  const ctl=new AbortController();
+  const res=await withTimeout(fetch('https://litterbox.catbox.moe/resources/internals/api.php',{method:'POST',body:fd,signal:ctl.signal}),30000,ctl);
+  const m=(await res.text()).trim().match(/^https:\/\/litter\.catbox\.moe\/([a-z0-9]{6})\.bin$/);
+  if(!res.ok||!m)throw new Error('litter');return 'l.'+m[1];
+}
 async function makeQR(){
-  const my=++qrRun;qrStep('qrl');
+  const my=++qrRun;qrState('QR 만드는 중…');
   try{
     const plain=new Uint8Array(await (await fetch($('out').src)).arrayBuffer());
     const raw=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12));
     const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']);
     const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain));
     const blob=new Blob([iv,ct],{type:'application/octet-stream'});
-    const fd=new FormData();fd.append('reqtype','fileupload');fd.append('time','1h');fd.append('fileToUpload',blob,'p.bin');
-    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),30000);
-    const res=await fetch(QR_HOST,{method:'POST',body:fd,signal:ctl.signal});clearTimeout(t);
-    const url=(await res.text()).trim(),m=url.match(/^https:\/\/litter\.catbox\.moe\/([a-z0-9]{6})\.bin$/);
-    if(!res.ok||!m)throw new Error('bad response');
+    let id;try{id=await upNtfy(blob);}catch(e){if(my!==qrRun)return;id=await upLitter(blob);}
     if(my!==qrRun)return;
-    const view=new URL('v.html',location.href).href+'#'+m[1]+'.'+b64u(raw);
-    drawQR(view);qrStep('qrb');
-  }catch(e){if(my!==qrRun)return;qrStep('qre');}
+    drawQR(new URL('v.html',location.href).href+'#'+id+'.'+b64u(raw));qrState('');
+  }catch(e){if(my!==qrRun)return;qrState('QR을 만들지 못했어요.<br>인터넷 연결을 확인해 주세요.',true);}
 }
-$('qrbtn').onclick=()=>{qrStep('qra');$('qrw').classList.add('on');};
-$('qrno').onclick=closeQR;$('qrclose').onclick=closeQR;$('qrclose2').onclick=closeQR;
-$('qrok').onclick=makeQR;$('qrretry').onclick=makeQR;
-const _show=show;show=function(id){if(id!=='done')closeQR();return _show(id);};
+function scheduleQR(){qrRun++;clearTimeout(qrTimer);qrState('QR 만드는 중…');qrTimer=setTimeout(makeQR,900);}
+const _compose=compose;compose=async function(){await _compose();if($('done').classList.contains('on'))scheduleQR();};
+const _show=show;show=function(id){if(id!=='done')clearQR();const r=_show(id);if(id==='done'&&$('out').src)scheduleQR();return r;};
 </script>
 </body>
 </html>
