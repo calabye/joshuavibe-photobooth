@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>WE LOVE ____. 네컷 받기</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#111;
+  background:#fff radial-gradient(60% 40% at 0% 0%,#d6eedc 0,transparent 70%),radial-gradient(60% 40% at 100% 100%,#f6d6e6 0,transparent 70%);
+  display:flex;flex-direction:column;align-items:center;padding:28px 18px 40px;text-align:center}
+h1{font-size:30px;margin:6px 0 4px;letter-spacing:-.5px}
+h1 .g{color:#b5b3b8}
+p{margin:6px 0;color:#555;line-height:1.55}
+#img{max-width:100%;max-height:70vh;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.18);margin:18px 0 8px;display:none;-webkit-touch-callout:default}
+button,.btn{display:block;width:100%;max-width:360px;margin:8px auto 0;border:0;border-radius:999px;background:#111;color:#fff;font:inherit;font-size:18px;font-weight:700;padding:15px 20px;text-decoration:none}
+.ghost{background:transparent;color:#111;border:2px solid #ccc}
+.small{font-size:13px;color:#888;margin-top:14px}
+#st{margin-top:30px}
+</style>
+</head>
+<body>
+<h1><span class="g">WE</span> LOVE ____.</h1>
+<p>여호수아 청년대학부 찬양 집회</p>
+<p id="st">사진을 불러오는 중…</p>
+<img id="img" alt="WE LOVE 네컷 사진">
+<div id="acts" style="display:none;width:100%">
+  <button id="save">사진 저장</button>
+  <a class="btn ghost" id="dl" download="welove.jpg">파일로 내려받기</a>
+  <p class="small">아이폰은 사진을 길게 눌러 ‘사진 앱에 저장’도 돼요.<br>이 사진은 1시간 뒤 서버에서 자동으로 삭제돼요.</p>
+</div>
+<script>
+(async()=>{
+  const st=document.getElementById('st');
+  const fail=t=>{st.innerHTML=t;};
+  try{
+    const m=location.hash.slice(1).match(/^([a-z0-9]{6})\.([A-Za-z0-9_-]{43})$/);
+    if(!m)return fail('QR 주소가 올바르지 않아요.<br>포토부스에서 QR을 다시 찍어 주세요.');
+    const raw=Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+    const res=await fetch('https://litter.catbox.moe/'+m[1]+'.bin',{referrerPolicy:'no-referrer',cache:'no-store'});
+    if(!res.ok)return fail('사진을 찾을 수 없어요.<br>1시간이 지나 자동으로 삭제됐을 수 있어요.');
+    const buf=new Uint8Array(await res.arrayBuffer());
+    const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
+    const blob=new Blob([plain],{type:'image/jpeg'}),url=URL.createObjectURL(blob);
+    const img=document.getElementById('img');img.src=url;img.style.display='block';
+    st.style.display='none';document.getElementById('acts').style.display='block';
+    document.getElementById('dl').href=url;
+    const file=new File([blob],'welove.jpg',{type:'image/jpeg'});
+    document.getElementById('save').onclick=async()=>{
+      try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+      document.getElementById('dl').click();
+    };
+  }catch(e){fail('사진을 열 수 없어요.<br>1시간이 지났거나 QR이 잘못 찍혔을 수 있어요.');}
+})();
+</script>
+</body>
+</html>
